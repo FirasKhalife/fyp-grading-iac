@@ -4,7 +4,10 @@
 # Sign-in attempts. Brute-force lockout is off in the realm (it would lock the shared personas out for everyone), and
 # each password check costs Keycloak real CPU, so Cloudflare limits how fast one address may call the token endpoint.
 # The free plan allows one rate-limiting rule, a 10 s period and a 10 s block, counted per IP and data centre.
+# Only with hosting = "tunnel": the Vercel demo has no Keycloak, and Cloudflare doesn't proxy it.
 resource "cloudflare_ruleset" "rate_limit" {
+  count = local.tunnel
+
   zone_id     = local.zone_id
   name        = "Assay rate limits"
   description = "Managed by fyp-grading-iac/live/tofu"
@@ -30,7 +33,10 @@ resource "cloudflare_ruleset" "rate_limit" {
 }
 
 # HSTS on the demo hostname only, as a response header rule, so the zone's other hostnames are not affected.
+# Only with hosting = "tunnel": Vercel sends its own HSTS header.
 resource "cloudflare_ruleset" "response_headers" {
+  count = local.tunnel
+
   zone_id     = local.zone_id
   name        = "Assay response headers"
   description = "Managed by fyp-grading-iac/live/tofu"
@@ -73,4 +79,14 @@ resource "cloudflare_zone_setting" "this" {
   zone_id    = local.zone_id
   setting_id = each.key
   value      = each.value
+}
+
+moved {
+  from = cloudflare_ruleset.rate_limit
+  to   = cloudflare_ruleset.rate_limit[0]
+}
+
+moved {
+  from = cloudflare_ruleset.response_headers
+  to   = cloudflare_ruleset.response_headers[0]
 }
