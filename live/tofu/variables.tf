@@ -47,7 +47,7 @@ variable "hosting" {
 variable "vercel_cname" {
   description = "The CNAME target Vercel shows for the hostname (project > Settings > Domains). Used with hosting = \"vercel\"."
   type        = string
-  default     = "cname.vercel-dns.com"
+  default     = "b5b5f58f2ae0b80f.vercel-dns-017.com"
 
   validation {
     condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.vercel_cname))

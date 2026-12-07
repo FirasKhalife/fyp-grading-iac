@@ -94,7 +94,7 @@ Everything below runs in **WSL Ubuntu**, from this folder. Nothing in it costs m
 ```
 
 That is with `hosting = "tunnel"` (in a git-ignored `tofu/terraform.tfvars`), which a server deploy needs. With the
-default, `hosting = "vercel"`, the plan is one DNS-only CNAME to `vercel_cname` (set it to the value Vercel shows
+default, `hosting = "vercel"`, the plan is one DNS-only CNAME to `vercel_cname` (the value Vercel shows
 under the project's Settings > Domains) and the four zone settings.
 
 The state (`tofu/terraform.tfstate`) stays on this machine, git-ignored and encrypted with your passphrase. It holds
@@ -164,7 +164,7 @@ On the server: `journalctl -u assay-update`, `cat /var/lib/assay-update/last-res
 databases, RabbitMQ, Redis or cloudflared: their images are pinned by digest or (the derived Postgres and Mongo
 images) by a version tag, and they change only with `./deploy.sh`, which pulls every image and recreates only those
 that changed. Compose file changes
-(Dependabot bumps, edge config) are never pulled automatically: they go live when you run `./deploy.sh`. Pin
+(digest bumps, edge config) are never pulled automatically: they go live when you run `./deploy.sh`. Pin
 `assay_image_tag` to a commit's short SHA to freeze the images.
 
 ### Backups
