@@ -1,7 +1,14 @@
 # live/: the real deployment (Netcup + Cloudflare)
 
+> **Since December 2026 the public demo is the frontend's offline build on Vercel**, not this server. The demo
+> needs no backend (MSW answers the API in the browser, see the frontend's README), so a server cost money for
+> nothing a visitor could see. OpenTofu now points `assay.firaskhalife.dev` at Vercel, DNS only, and creates no
+> tunnel and no rules (`hosting = "vercel"`, the default). Everything below still works and is how the full stack
+> ran from 21 Nov to Dec 2026: to bring it back, set `hosting = "tunnel"` in a git-ignored `tofu/terraform.tfvars`,
+> `./tofu.sh apply`, and follow the steps from a fresh server.
+
 The AWS code next to this folder ([`terraform/`](../terraform/), [`cdk/`](../cdk/)) is a reference that has never
-been applied. This folder is the deployment that actually runs the demo, at **https://assay.firaskhalife.dev**:
+been applied. This folder is the deployment that ran the full stack behind the demo, at **https://assay.firaskhalife.dev**:
 
 ```
 visitor ── HTTPS ──► Cloudflare (TLS, WAF, rate limit) ══ tunnel ══► cloudflared ──► edge:8080 ──► app, /api, /realms/assay
@@ -20,7 +27,7 @@ visitor ── HTTPS ──► Cloudflare (TLS, WAF, rate limit) ══ tunnel �
 
 | Folder / file | What |
 | --- | --- |
-| [`tofu/`](tofu/) | OpenTofu, Cloudflare provider: the tunnel and its ingress, the DNS record, a rate limit on Keycloak's token endpoint, HSTS and TLS settings |
+| [`tofu/`](tofu/) | OpenTofu, Cloudflare provider: the DNS record and TLS settings; with `hosting = "tunnel"`, also the tunnel and its ingress, a rate limit on Keycloak's token endpoint and HSTS |
 | [`ansible/`](ansible/) | Hardening (deploy user, SSH, ufw, fail2ban, unattended upgrades, swap, time), Docker CE, the stack, Keycloak, the timers |
 | [`tools.sh`](tools.sh) | Installs pinned OpenTofu, ShellCheck, Ansible and ansible-lint into `~/.local` (no sudo) |
 | [`tofu.sh`](tofu.sh) | Runs `tofu` with the Cloudflare credentials from `~/.config/assay/cloudflare.env` |
@@ -85,6 +92,10 @@ Everything below runs in **WSL Ubuntu**, from this folder. Nothing in it costs m
 ./tofu.sh plan      # read it: a tunnel, its config, one DNS record, two rulesets, four zone settings
 ./tofu.sh apply
 ```
+
+That is with `hosting = "tunnel"` (in a git-ignored `tofu/terraform.tfvars`), which a server deploy needs. With the
+default, `hosting = "vercel"`, the plan is one DNS-only CNAME to `vercel_cname` (the value Vercel shows
+under the project's Settings > Domains) and the four zone settings.
 
 The state (`tofu/terraform.tfstate`) stays on this machine, git-ignored and encrypted with your passphrase. It holds
 the tunnel's secret. `./tofu.sh output` shows the tunnel ID and URL; the token output is sensitive and is only read
@@ -153,7 +164,7 @@ On the server: `journalctl -u assay-update`, `cat /var/lib/assay-update/last-res
 databases, RabbitMQ, Redis or cloudflared: their images are pinned by digest or (the derived Postgres and Mongo
 images) by a version tag, and they change only with `./deploy.sh`, which pulls every image and recreates only those
 that changed. Compose file changes
-(Dependabot bumps, edge config) are never pulled automatically: they go live when you run `./deploy.sh`. Pin
+(digest bumps, edge config) are never pulled automatically: they go live when you run `./deploy.sh`. Pin
 `assay_image_tag` to a commit's short SHA to freeze the images.
 
 ### Backups
@@ -215,7 +226,7 @@ browser suite 82 passed (1 skipped: it needs short-lived tokens).
 app, and the token endpoint must sign in a demo persona. A failed run makes GitHub email whoever last changed its
 schedule. It is off until you set the repository variable **`ASSAY_UPTIME_ENABLED` = `true`** (Settings > Secrets
 and variables > Actions > Variables), so it doesn't fail every 15 minutes before the server exists. GitHub pauses
-scheduled workflows after 60 days without activity in a public repository, and emails before it does.
+scheduled workflows after 60 days without activity in a public repository, and emails before it does. It checks the token endpoint, so it is for the server only: with the demo on Vercel, leave it off.
 
 ## On the server, if you ever need it
 

@@ -8,7 +8,7 @@ Two parallel descriptions of the same AWS deployment of the FYP grading platform
 |---|---|---|
 | [`terraform/`](terraform/) | OpenTofu/Terraform: VPC module, one private instance, SSM, KMS, SSM Parameter Store secrets, S3 state | [terraform/README.md](terraform/README.md) |
 | [`cdk/`](cdk/) | AWS CDK v2 in TypeScript: the same design, plus cdk-nag security rules | [cdk/README.md](cdk/README.md) |
-| [`live/`](live/) | **The real deployment**: OpenTofu for Cloudflare (tunnel, DNS, rate limit) and Ansible for one Netcup VPS | [live/README.md](live/README.md) |
+| [`live/`](live/) | **The real deployment**: OpenTofu for Cloudflare (DNS; the tunnel and rate limit when the server runs) and Ansible for one Netcup VPS. Since Dec 2026 the public demo is the frontend's offline build on Vercel and the server is off | [live/README.md](live/README.md) |
 
 ## The design, in one picture
 
@@ -49,7 +49,9 @@ A public ALB would add about $18 plus traffic; it is deliberately not included.
 
 ## Why the live demo is not on AWS
 
-A demo that a recruiter clicks a few times a month does not need about $170 a month of infrastructure. The live demo runs on a single Netcup VPS behind a Cloudflare Tunnel: a flat monthly price, no NAT or load balancer charges, and no open inbound ports (the tunnel dials out). It runs the same Docker Compose stack. This repo answers "how would you run it on AWS?", the VPS answers "where can I click it?". (I have not put a Netcup price here because it has not been checked against their current price list.)
+A demo that a recruiter clicks a few times a month does not need about $170 a month of infrastructure. The live demo ran on a single Netcup VPS behind a Cloudflare Tunnel: a flat monthly price, no NAT or load balancer charges, and no open inbound ports (the tunnel dials out). It ran the same Docker Compose stack. This repo answers "how would you run it on AWS?", the VPS answers "where can I click it?". (I have not put a Netcup price here because it has not been checked against their current price list.)
+
+Since December 2026 even the VPS is gone: the public demo is the frontend's offline build on Vercel, where the API is answered in the browser from each visitor's own copy of the demo data, for free. The server stack (in [`live/`](live/)) ran it from 21 Nov 2026 and can be brought back; the full system runs locally with `./run-demo.sh` from `fyp-grading-docker-compose`.
 
 ## Running the checks locally
 

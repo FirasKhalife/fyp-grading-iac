@@ -31,7 +31,7 @@ esac
 
 if [ "$playbook" = site ] && [ -z "${ASSAY_TUNNEL_TOKEN:-}" ]; then
   ASSAY_TUNNEL_TOKEN="$("$LIVE/tofu.sh" output -raw tunnel_token)" || {
-    echo "deploy.sh: couldn't read the tunnel token from the OpenTofu state; run live/tofu.sh apply first" >&2
+    echo "deploy.sh: couldn't read the tunnel token from the OpenTofu state; set hosting = \"tunnel\" in live/tofu/terraform.tfvars and run live/tofu.sh apply first" >&2
     exit 1
   }
   export ASSAY_TUNNEL_TOKEN

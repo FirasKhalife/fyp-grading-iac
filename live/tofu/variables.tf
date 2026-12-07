@@ -33,6 +33,28 @@ variable "hostname" {
   }
 }
 
+variable "hosting" {
+  description = "Where the demo hostname points. \"vercel\": the frontend's offline build on Vercel (no server; the default since Dec 2026). \"tunnel\": the full stack on the server through a Cloudflare Tunnel, with the rate limit and HSTS rules (what ../ansible deploys)."
+  type        = string
+  default     = "vercel"
+
+  validation {
+    condition     = contains(["vercel", "tunnel"], var.hosting)
+    error_message = "hosting must be \"vercel\" or \"tunnel\"."
+  }
+}
+
+variable "vercel_cname" {
+  description = "The CNAME target Vercel shows for the hostname (project > Settings > Domains). Used with hosting = \"vercel\"."
+  type        = string
+  default     = "b5b5f58f2ae0b80f.vercel-dns-017.com"
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+$", var.vercel_cname))
+    error_message = "vercel_cname must be a bare host name, e.g. cname.vercel-dns.com."
+  }
+}
+
 variable "tunnel_name" {
   description = "Name of the Cloudflare Tunnel, as shown in the dashboard."
   type        = string

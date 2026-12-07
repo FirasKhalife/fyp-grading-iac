@@ -1,6 +1,6 @@
 output "tunnel_id" {
-  description = "The tunnel's ID (also shown in the dashboard)."
-  value       = cloudflare_zero_trust_tunnel_cloudflared.assay.id
+  description = "The tunnel's ID (also shown in the dashboard). Null unless hosting = \"tunnel\"."
+  value       = one(cloudflare_zero_trust_tunnel_cloudflared.assay[*].id)
 }
 
 output "public_url" {
@@ -9,7 +9,7 @@ output "public_url" {
 }
 
 output "tunnel_token" {
-  description = "The token cloudflared runs with (TUNNEL_TOKEN on the host). ../deploy.sh hands it to Ansible without printing it."
-  value       = data.cloudflare_zero_trust_tunnel_cloudflared_token.assay.token
+  description = "The token cloudflared runs with (TUNNEL_TOKEN on the host). ../deploy.sh hands it to Ansible without printing it. Null unless hosting = \"tunnel\"."
+  value       = one(data.cloudflare_zero_trust_tunnel_cloudflared_token.assay[*].token)
   sensitive   = true
 }
